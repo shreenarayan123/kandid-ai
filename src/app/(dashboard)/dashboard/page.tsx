@@ -8,6 +8,8 @@ import { useCampaigns } from "@/hooks/use-campaigns"
 import { useInfiniteLeads } from "@/hooks/use-leads"
 import { useMemo } from "react"
 import { DataErrorBoundary } from "@/components/error-boundary"
+import LeadsPage from "../leads/page"
+import CampaignsPage from "../campaigns/page"
 
 export default function Dashboard() {
   // Fetch data using our hooks

@@ -15,6 +15,7 @@ import { LeadProfile } from "@/components/lead-profile"
 import { useInfiniteLeads } from "@/hooks/use-leads"
 import { useFiltersStore } from "@/store"
 import { DataErrorBoundary } from "@/components/error-boundary"
+import { SegmentedBar } from "@/components/segmentbar"
 
 const statusConfig = {
   pending: {
@@ -129,29 +130,6 @@ export default function LeadsPage() {
     )
   }
 
-  const ActivityBar = ({ activity }: { activity: number }) => (
-    <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
-      <div className="h-full bg-primary transition-all duration-300" style={{ width: `${activity || 0}%` }} />
-    </div>
-  )
-
-  if (isLoading) {
-    return (
-      <div className="flex h-screen bg-background">
-        <Sidebar />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <Header title="Leads" breadcrumbs={["Home", "Leads"]} />
-          <main className="flex-1 overflow-y-auto p-6">
-            <div className="space-y-6">
-              <StatsSkeleton />
-              <TableSkeleton />
-            </div>
-          </main>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="flex h-screen bg-background">
       <Sidebar />
@@ -185,15 +163,15 @@ export default function LeadsPage() {
               </Select>
             </div>
 
-            {isError ? (
-              <div className="text-center py-12">
-                <p className="text-red-600 mb-2">Error loading leads</p>
-                <p className="text-gray-500 text-sm">
-                  {error instanceof Error ? error.message : 'Something went wrong'}
-                </p>
-              </div>
-            ) : (
-              <div className="w-[90%] bg-slate-50 relatives shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),4px_0_6px_-1px_rgba(0,0,0,0.1),-4px_0_6px_-1px_rgba(0,0,0,0.1)] p-3 rounded-2xl">
+            <div className="w-[90%] bg-slate-50 relatives shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),4px_0_6px_-1px_rgba(0,0,0,0.1),-4px_0_6px_-1px_rgba(0,0,0,0.1)] p-3 rounded-2xl">
+              {isError ? (
+                <div className="text-center py-12">
+                  <p className="text-red-600 mb-2">Error loading leads</p>
+                  <p className="text-gray-500 text-sm">
+                    {error instanceof Error ? error.message : 'Something went wrong'}
+                  </p>
+                </div>
+              ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -259,8 +237,7 @@ export default function LeadsPage() {
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center space-x-2">
-                              <ActivityBar activity={lead.activity || 0} />
-                              <span className="text-xs text-muted-foreground">{lead.activity || 0}%</span>
+                              <SegmentedBar step={lead.activity} />
                             </div>
                           </TableCell>
                           <TableCell>
@@ -271,21 +248,21 @@ export default function LeadsPage() {
                     )}
                   </TableBody>
                 </Table>
+              )}
 
-                {/* Load More Button for Infinite Scrolling */}
-                {hasNextPage && !isLoading && (
-                  <div className="flex justify-center mt-4">
-                    <Button 
-                      onClick={() => fetchNextPage()} 
-                      disabled={isFetchingNextPage}
-                      variant="outline"
-                    >
-                      {isFetchingNextPage ? "Loading..." : "Load More"}
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )}
+              {/* Load More Button for Infinite Scrolling */}
+              {hasNextPage && !isLoading && !isError && (
+                <div className="flex justify-center mt-4">
+                  <Button 
+                    onClick={() => fetchNextPage()} 
+                    disabled={isFetchingNextPage}
+                    variant="outline"
+                  >
+                    {isFetchingNextPage ? "Loading..." : "Load More"}
+                  </Button>
+                </div>
+              )}
+            </div>
 
             {!isLoading && !isError && filteredLeads.length === 0 && (
               <div className="text-center py-12">
