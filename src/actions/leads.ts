@@ -15,14 +15,13 @@ export async function getLeads(campaignId?: string) {
     if (!session) {
       throw new Error('Unauthorized - Please sign in');
     }
-
-    let whereConditions = eq(campaigns.userId, session.user.id);
+    let whereConditions;
 
     if (campaignId) {
-      whereConditions = and(
-        eq(campaigns.userId, session.user.id),
-        eq(leads.campaignId, campaignId)
-      ) as SQL<unknown>;
+      whereConditions = eq(leads.campaignId, campaignId);
+    } else {
+      // Get all leads
+      whereConditions = undefined;
     }
 
     const leadsData = await db
@@ -98,12 +97,7 @@ export async function getLeadById(leadId: string) {
       })
       .from(leads)
       .innerJoin(campaigns, eq(leads.campaignId, campaigns.id))
-      .where(
-        and(
-          eq(leads.id, leadId),
-          eq(campaigns.userId, session.user.id)
-        )
-      )
+      .where(eq(leads.id, leadId))
       .limit(1);
 
     if (leadData.length === 0) {
@@ -135,18 +129,11 @@ export async function getLeadsByStatus(status: 'pending' | 'contacted' | 'respon
       throw new Error('Unauthorized - Please sign in');
     }
 
-    let whereConditions = and(
-      eq(campaigns.userId, session.user.id),
-      eq(leads.status, status)
-    );
-
-    // Add campaign filter if provided
-    if (campaignId) {
-      whereConditions = and(
-        whereConditions,
-        eq(leads.campaignId, campaignId)
-      );
-    }
+    // Modified for shared demo: removed user-specific filtering
+    const baseCondition = eq(leads.status, status);
+    const whereConditions = campaignId 
+      ? and(baseCondition, eq(leads.campaignId, campaignId))
+      : baseCondition;
 
     const leadsData = await db
       .select({
@@ -200,16 +187,17 @@ export async function getLeadsStats(campaignId?: string) {
       throw new Error('Unauthorized - Please sign in');
     }
 
-    let whereCondition = eq(campaigns.userId, session.user.id);
+    // Modified for shared demo: removed user-specific filtering
+    let whereCondition;
     
     if (campaignId) {
-      whereCondition = and(
-        eq(campaigns.userId, session.user.id),
-        eq(leads.campaignId, campaignId)
-      )!;
+      whereCondition = eq(leads.campaignId, campaignId);
+    } else {
+      // Get stats for all leads across all campaigns for shared demo
+      whereCondition = undefined;
     }
 
-    const stats = await db
+    const statsQuery = db
       .select({
         total: sql<number>`COUNT(*)`.as('total'),
         pending: sql<number>`COUNT(CASE WHEN ${leads.status} = 'pending' THEN 1 END)`.as('pending'),
@@ -218,8 +206,11 @@ export async function getLeadsStats(campaignId?: string) {
         converted: sql<number>`COUNT(CASE WHEN ${leads.status} = 'converted' THEN 1 END)`.as('converted'),
       })
       .from(leads)
-      .innerJoin(campaigns, eq(leads.campaignId, campaigns.id))
-      .where(whereCondition);
+      .innerJoin(campaigns, eq(leads.campaignId, campaigns.id));
+
+    const stats = whereCondition 
+      ? await statsQuery.where(whereCondition)
+      : await statsQuery;
 
     return {
       success: true,

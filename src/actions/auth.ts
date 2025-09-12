@@ -43,7 +43,7 @@ export const signInSocial = async (provider:  "google") => {
 };
 
 export const signOut = async () => {
-  const result = await auth.api.signOut({ 
+ await auth.api.signOut({ 
     headers: await headers()
   });
   

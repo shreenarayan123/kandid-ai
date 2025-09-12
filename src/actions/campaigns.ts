@@ -8,7 +8,6 @@ import { eq, sql, desc } from 'drizzle-orm';
 
 export async function getCampaigns() {
   try {
-    // Get the authenticated session
     const session = await auth.api.getSession({
       headers: await headers()
     });
@@ -17,7 +16,7 @@ export async function getCampaigns() {
       throw new Error('Unauthorized - Please sign in');
     }
 
-    // Fetch campaigns for the authenticated user with lead counts
+    // Fetch ALL campaigns 
     const campaignsWithStats = await db
       .select({
         id: campaigns.id,
@@ -43,7 +42,6 @@ export async function getCampaigns() {
       })
       .from(campaigns)
       .leftJoin(leads, eq(campaigns.id, leads.campaignId))
-      .where(eq(campaigns.userId, session.user.id))
       .groupBy(campaigns.id)
       .orderBy(desc(campaigns.createdAt));
 
@@ -72,7 +70,7 @@ export async function getCampaignById(campaignId: string) {
       throw new Error('Unauthorized - Please sign in');
     }
 
-    // Fetch specific campaign with lead count
+    // Fetch specific campaign with lead count (removed user ownership check for shared demo)
     const campaignWithStats = await db
       .select({
         id: campaigns.id,
@@ -106,10 +104,7 @@ export async function getCampaignById(campaignId: string) {
       throw new Error('Campaign not found');
     }
 
-    // Verify the campaign belongs to the authenticated user
-    if (campaignWithStats[0].userId !== session.user.id) {
-      throw new Error('Unauthorized - Access denied');
-    }
+    // Removed user ownership verification for shared demo experience
 
     return {
       success: true,
