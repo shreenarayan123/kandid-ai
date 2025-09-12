@@ -13,22 +13,19 @@ import {
 } from "./ui/accordion";
 
 interface Lead {
-  id: number;
+  id: string;
   name: string;
-  title: string;
-  company: string;
+  title?: string;
+  company?: string;
   email?: string;
-  campaign: string;
+  campaignId: string;
+  campaignName: string;
   status: string;
-  lastContact: string;
-  avatar: string;
+  lastContact?: string;
+  avatar?: string;
   activity: number;
   description?: string;
-  additionalInfo?: {
-    name: string;
-    email: string;
-    avatar: string;
-  };
+  linkedinUrl?: string;
   timeline?: Array<{
     type: string;
     title: string;
@@ -36,6 +33,13 @@ interface Lead {
     timestamp: string;
     status: "completed" | "pending";
   }>;
+  additionalInfo?: {
+    name?: string;
+    email?: string;
+    avatar?: string;
+  };
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface LeadProfileProps {
@@ -66,39 +70,6 @@ export function LeadProfile({ lead, isOpen, onClose }: LeadProfileProps) {
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
-
-  const defaultTimeline = [
-    {
-      type: "invitation",
-      title: "Invitation Request",
-      message:
-        "Hi Sunil, I'm building consultative AI salespersons for personal care brands with the guarantee to boost your D2C revenue by min of 2x. Would love to connect if you're open to exploring this for Just Herbs!",
-      timestamp: "2 days ago",
-      status: "completed" as const,
-    },
-    {
-      type: "connection",
-      title: "Connection Status",
-      message: "Check connection status",
-      timestamp: "1 day ago",
-      status: "pending" as const,
-    },
-    {
-      type: "acceptance",
-      title: "Connection Acceptance Message",
-      message:
-        "Awesome to connect, Sunil! Allow me to explain Kandid a bit: So these are consultative salespersons that engage with visitors on your website and help them with product recommendations based on their preferences/concerns. Here's a video to help you visualise it better: https://youtu.be/J1Xwg-vr6",
-      timestamp: "1 day ago",
-      status: "completed" as const,
-    },
-    {
-      type: "followup",
-      title: "Follow Up",
-      message: "Message sent",
-      timestamp: "12 hours ago",
-      status: "pending" as const,
-    },
-  ];
 
   return (
     <div className="fixed inset-0 z-50 flex">
@@ -148,7 +119,7 @@ export function LeadProfile({ lead, isOpen, onClose }: LeadProfileProps) {
 
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {lead.description ||
-                  "Helping Fashion & Lifestyle Brands to Skyrocket their D2C Revenue with AI-Powered Salespersons on their Website. Book a Demo to know more!"}
+                  "Professional profile - view LinkedIn for more details"}
               </p>
 
               <div className="flex items-center  ">
@@ -158,14 +129,22 @@ export function LeadProfile({ lead, isOpen, onClose }: LeadProfileProps) {
                     className="bg-gray-100 text-gray-700 border-gray-200"
                   >
                     <Megaphone className="w-4 h-4 mr-2" />
-                    {lead.campaign}
+                    {lead.campaignName}
                   </Badge>
                   <Badge
                     variant="outline"
-                    className="bg-purple-100 text-purple-700 border-purple-200"
+                    className={
+                      lead.status === 'pending' 
+                        ? "bg-orange-100 text-orange-700 border-orange-200"
+                        : lead.status === 'contacted'
+                        ? "bg-blue-100 text-blue-700 border-blue-200"  
+                        : lead.status === 'responded'
+                        ? "bg-green-100 text-green-700 border-green-200"
+                        : "bg-purple-100 text-purple-700 border-purple-200"
+                    }
                   >
                     <Clock className="w-4 h-4 mr-2" />
-                    Pending Approval
+                    {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
                   </Badge>
                 </div>
               </div>
@@ -180,18 +159,20 @@ export function LeadProfile({ lead, isOpen, onClose }: LeadProfileProps) {
               <AccordionContent>
                 <div className="flex items-center space-x-3">
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src="/user.jpg" />
+                    <AvatarImage src={lead.additionalInfo?.avatar || "/user.jpg"} />
                     <AvatarFallback className="bg-primary/10 text-primary">
-                      BA
+                      {lead.additionalInfo?.name 
+                        ? lead.additionalInfo.name.split(" ").map(n => n[0]).join("")
+                        : lead.name.split(" ").map(n => n[0]).join("")
+                      }
                     </AvatarFallback>
                   </Avatar>
                   <div>
                     <div className="font-medium text-sm text-foreground">
-                      {lead.additionalInfo?.name || "Bhavya Arora"}
+                      {lead.additionalInfo?.name || lead.name}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {lead.additionalInfo?.email ||
-                        "bhavyaarora199.na@gmail.com"}
+                      {lead.additionalInfo?.email || lead.email || "No email available"}
                     </div>
                   </div>
                 </div>
@@ -201,7 +182,22 @@ export function LeadProfile({ lead, isOpen, onClose }: LeadProfileProps) {
 
           {/* Timeline */}
           <div className="space-y-4">
-            {defaultTimeline.map((item, index) => (
+            {(lead.timeline && lead.timeline.length > 0 ? lead.timeline : [
+              {
+                type: "invitation",
+                title: "Invitation Request",
+                message: "Connection request sent via LinkedIn",
+                timestamp: lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : "Recently",
+                status: "completed" as const,
+              },
+              {
+                type: "connection",
+                title: "Connection Status",
+                message: `Status: ${lead.status}`,
+                timestamp: lead.lastContact ? new Date(lead.lastContact).toLocaleDateString() : "Pending",
+                status: lead.status === 'converted' || lead.status === 'responded' ? "completed" as const : "pending" as const,
+              },
+            ]).map((item, index) => (
               <div key={index} className="flex space-x-3">
                 <div className="flex flex-col items-center">
                   <div
@@ -215,7 +211,22 @@ export function LeadProfile({ lead, isOpen, onClose }: LeadProfileProps) {
                       <div className="w-2 h-2 bg-white rounded-full" />
                     )}
                   </div>
-                  {index < defaultTimeline.length - 1 && (
+                  {index < (lead.timeline && lead.timeline.length > 0 ? lead.timeline : [
+                    {
+                      type: "invitation",
+                      title: "Invitation Request", 
+                      message: "Connection request sent via LinkedIn",
+                      timestamp: lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : "Recently",
+                      status: "completed" as const,
+                    },
+                    {
+                      type: "connection",
+                      title: "Connection Status",
+                      message: `Status: ${lead.status}`,
+                      timestamp: lead.lastContact ? new Date(lead.lastContact).toLocaleDateString() : "Pending", 
+                      status: lead.status === 'converted' || lead.status === 'responded' ? "completed" as const : "pending" as const,
+                    },
+                  ]).length - 1 && (
                     <div className="w-0.5 h-8 bg-gray-200 mt-2" />
                   )}
                 </div>

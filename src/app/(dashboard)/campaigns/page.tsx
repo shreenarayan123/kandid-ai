@@ -15,7 +15,7 @@ import { DataErrorBoundary } from "@/components/error-boundary"
 import { CampaignCardSkeleton } from "@/components/optimized-components"
 
 export default function CampaignsPage() {
-  // Use Zustand stores
+  // Zustand stores
   const { 
     campaignsSearchTerm, 
     setCampaignsSearchTerm,
@@ -24,10 +24,10 @@ export default function CampaignsPage() {
   } = useFiltersStore()
   const { openCreateCampaignModal } = useUIStore()
   
-  // Fetch campaigns data using our hook
+  // Fetch campaigns 
   const { data: campaigns, isLoading, isError, error } = useCampaigns()
   
-  // Filter campaigns based on tab and search
+  // Filter campaigns 
   const filteredCampaigns = useMemo(() => {
     if (!campaigns) return []
     
@@ -65,7 +65,6 @@ export default function CampaignsPage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header title="Campaigns" breadcrumbs={["Home", "Campaigns"]} />
         <main className="flex-1 overflow-y-auto p-6">
-          {/* Header Actions */}
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-xl font-semibold text-foreground">Campaign Management</h2>
@@ -79,8 +78,6 @@ export default function CampaignsPage() {
               Create Campaign
             </Button>
           </div>
-
-          {/* Campaigns Table with Tabs */}
           <DataErrorBoundary>
             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
               <div className="px-6 pt-6 pb-5 flex items-center justify-between">

@@ -25,7 +25,6 @@ const navigation = [
   { name: "Leads", href: "/leads", icon: Users },
   { name: "Campaign", href: "/campaigns", icon: Megaphone },
   { name: "Messages", href: "/messages", icon: MessageSquare },
-  { name: "LinkedIn Accounts", href: "/linkedin", icon: Linkedin },
 ]
 
 export function Sidebar() {

@@ -1,8 +1,6 @@
-import { pgTable, serial, text, integer, timestamp, boolean, decimal, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, timestamp, boolean, decimal, jsonb } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { user } from '../../auth-schema';
-
-// Users table (handled by Better Auth, but we'll define for relations)
 
 // Campaigns table
 export const campaigns = pgTable('campaigns', {
@@ -168,7 +166,7 @@ export const linkedinAccountsRelations = relations(linkedinAccounts, ({ one }) =
   }),
 }));
 
-// TypeScript types for better type safety
+// TypeScript types 
 export type User = typeof user.$inferSelect;
 export type NewUser = typeof user.$inferInsert;
 export type Campaign = typeof campaigns.$inferSelect;

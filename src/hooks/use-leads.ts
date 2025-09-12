@@ -4,7 +4,7 @@ import { queryKeys } from '@/lib/query/client';
 import { useFiltersStore } from '@/store';
 import { useMemo } from 'react';
 
-// Enhanced server action for paginated leads
+
 export async function getLeadsPaginated({
   page = 1,
   limit = 20,
@@ -22,8 +22,6 @@ export async function getLeadsPaginated({
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }) {
-  // TODO: Update getLeads server action to support pagination
-  // For now, we'll use the existing getLeads and simulate pagination
   const result = await getLeads(campaignId);
   
   if (!result.success) {

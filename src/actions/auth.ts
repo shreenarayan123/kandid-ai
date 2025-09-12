@@ -29,7 +29,7 @@ export const signIn = async (email: string, password: string) => {
   return result;
 };
 
-export const signInSocial = async (provider: "github" | "google") => {
+export const signInSocial = async (provider:  "google") => {
   const { url } = await auth.api.signInSocial({
     body: {
       provider,

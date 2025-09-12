@@ -5,7 +5,6 @@ import { useInfiniteLeads } from '@/hooks/use-leads';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Loader2, ChevronRight, Mail, Building, Calendar } from 'lucide-react';
 import { useSelectionStore, useUIStore } from '@/store';
 import { formatDistanceToNow } from 'date-fns';

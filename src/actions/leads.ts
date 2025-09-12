@@ -8,7 +8,6 @@ import { eq, desc, and, sql, SQL } from 'drizzle-orm';
 
 export async function getLeads(campaignId?: string) {
   try {
-    // Get the authenticated session
     const session = await auth.api.getSession({
       headers: await headers()
     });
@@ -17,10 +16,8 @@ export async function getLeads(campaignId?: string) {
       throw new Error('Unauthorized - Please sign in');
     }
 
-    // Build where conditions
     let whereConditions = eq(campaigns.userId, session.user.id);
 
-    // Filter by specific campaign if provided
     if (campaignId) {
       whereConditions = and(
         eq(campaigns.userId, session.user.id),
@@ -30,7 +27,6 @@ export async function getLeads(campaignId?: string) {
 
     const leadsData = await db
       .select({
-        // Lead details
         id: leads.id,
         name: leads.name,
         title: leads.title,
@@ -47,7 +43,6 @@ export async function getLeads(campaignId?: string) {
         additionalInfo: leads.additionalInfo,
         createdAt: leads.createdAt,
         updatedAt: leads.updatedAt,
-        // Campaign details
         campaignName: campaigns.name,
         campaignStatus: campaigns.status,
       })
@@ -80,11 +75,8 @@ export async function getLeadById(leadId: string) {
     if (!session) {
       throw new Error('Unauthorized - Please sign in');
     }
-
-    // Fetch specific lead with campaign details
     const leadData = await db
       .select({
-        // Lead details
         id: leads.id,
         name: leads.name,
         title: leads.title,
@@ -101,7 +93,6 @@ export async function getLeadById(leadId: string) {
         additionalInfo: leads.additionalInfo,
         createdAt: leads.createdAt,
         updatedAt: leads.updatedAt,
-        // Campaign details
         campaignName: campaigns.name,
         campaignStatus: campaigns.status,
       })
@@ -201,7 +192,6 @@ export async function getLeadsByStatus(status: 'pending' | 'contacted' | 'respon
 
 export async function getLeadsStats(campaignId?: string) {
   try {
-    // Get the authenticated session
     const session = await auth.api.getSession({
       headers: await headers()
     });
@@ -210,7 +200,6 @@ export async function getLeadsStats(campaignId?: string) {
       throw new Error('Unauthorized - Please sign in');
     }
 
-    // Build where conditions
     let whereCondition = eq(campaigns.userId, session.user.id);
     
     if (campaignId) {

@@ -4,7 +4,7 @@ import { queryKeys } from '@/lib/query/client';
 import { useFiltersStore } from '@/store';
 import { useMemo } from 'react';
 
-// Hook to fetch all campaigns with filtering
+// Hook to fetch 
 export function useCampaigns() {
   const { 
     campaignsSearchTerm, 

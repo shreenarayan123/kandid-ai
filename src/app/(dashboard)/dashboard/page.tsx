@@ -8,15 +8,13 @@ import { useCampaigns } from "@/hooks/use-campaigns"
 import { useInfiniteLeads } from "@/hooks/use-leads"
 import { useMemo } from "react"
 import { DataErrorBoundary } from "@/components/error-boundary"
-import LeadsPage from "../leads/page"
-import CampaignsPage from "../campaigns/page"
 
 export default function Dashboard() {
-  // Fetch data using our hooks
+  // Fetch data 
   const { data: campaigns, isLoading: campaignsLoading, isError: campaignsError } = useCampaigns()
   const { data: allLeads, isLoading: leadsLoading, isError: leadsError } = useInfiniteLeads()
 
-  // Flatten leads from infinite query and extract actual lead data
+  // Flatten leads 
   const leads = useMemo(() => {
     if (!allLeads?.pages) return []
     return allLeads.pages.flatMap(page => page.data || [])
@@ -41,7 +39,7 @@ export default function Dashboard() {
       {
         title: "Total Leads",
         value: totalLeads.toLocaleString(),
-        change: "+12%", // Could be calculated from historical data
+        change: "+12%", 
         icon: Users,
         color: "text-blue-600",
         isLoading: leadsLoading,
@@ -57,7 +55,7 @@ export default function Dashboard() {
       {
         title: "Messages Sent",
         value: messagesSent.toLocaleString(),
-        change: "+23%", // Could be calculated from historical data
+        change: "+23%", 
         icon: MessageSquare,
         color: "text-orange-600",
         isLoading: campaignsLoading,
@@ -65,7 +63,7 @@ export default function Dashboard() {
       {
         title: "Conversion Rate",
         value: `${conversionRate}%`,
-        change: "+1.2%", // Could be calculated from historical data
+        change: "+1.2%", 
         icon: TrendingUp,
         color: "text-purple-600",
         isLoading: leadsLoading,
